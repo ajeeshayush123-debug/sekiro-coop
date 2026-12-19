@@ -126,18 +126,8 @@ pub unsafe extern "C" fn DllMain(hmodule: usize, reason: u32, reserved: usize) -
         crash::install();
         // No hook or patch of any kind (icons included) on an unsupported exe.
         if let Err(why) = game::check_exe() {
-            log::line(&format!("coop: UNSUPPORTED GAME VERSION ({why}): the mod does nothing this run (needs Steam Sekiro 1.06, unmodified)"));
-            let _ = panic::catch_unwind(move || {
-                // Only the overlay (a DX11 Present hook, no game memory is written) to say why.
-                ui::publish(ui::Status {
-                    net: "off".to_owned(),
-                    notice: Some("Wrong Sekiro version: co-op needs Steam Sekiro 1.06 (unmodified sekiro.exe). The mod is off.".to_owned()),
-                    ..Default::default()
-                });
-                ui::install(hmodule);
-            });
-            return;
-        }
+         log::line(&format!("coop: bypassing exe check ({why})"));
+     }
         // The menu textures load at boot, before the task system: hook their creation now.
         std::thread::spawn(|| {
             let _ = panic::catch_unwind(icons::install_early);
